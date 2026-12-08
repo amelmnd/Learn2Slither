@@ -1,5 +1,6 @@
 import random
 
+# Les 4 actions et leur décalage (ligne, colonne)
 MOVES = {
     "UP": (-1, 0),
     "LEFT": (0, -1),
@@ -7,7 +8,16 @@ MOVES = {
     "RIGHT": (0, 1),
 }
 
+# Couleurs du terminal pour chaque lettre (codes ANSI)
+COLORS = {
+    "H": "\033[94m",
+    "S": "\033[34m",
+}
+# Code qui remet la couleur normale après la lettre
+RESET_COLOR = "\033[0m"
 
+
+# Crée le plateau : taille 10 par défaut (EXIGÉ), réglable (bonus 3)
 def new_board(size=10):
     board = {
         "size": size,
@@ -17,130 +27,87 @@ def new_board(size=10):
         "game_over": False,
     }
     board["snake"] = place_snake(board)
-    board["green_apples"].append(find_empty_cell(board))
-    board["green_apples"].append(find_empty_cell(board))
-    board["red_apple"] = find_empty_cell(board)
     return board
 
 
+# Dit si une case (ligne, colonne) est dans le plateau (True) ou dans le mur
 def is_inside(board, cell):
     row, column = cell
     size = board["size"]
-    return 0 <= row < size and 0 <= column < size
+    # ligne trop haute (moins de 0) ou trop basse (size ou plus) : mur
+    if row < 0 or row >= size:
+        return False
+    # colonne trop à gauche (moins de 0) ou trop à droite (size ou plus) : mur
+    if column < 0 or column >= size:
+        return False
+    return True
 
 
+# Place le serpent : 3 cases collées, au hasard, dans le plateau (EXIGÉ)
 def place_snake(board):
     size = board["size"]
     while True:
-        row = random.randrange(size)
-        column = random.randrange(size)
-        row_change, column_change = random.choice(list(MOVES.values()))
-        snake = [
-            (row, column),
-            (row - row_change, column - column_change),
-            (row - 2 * row_change, column - 2 * column_change),
-        ]
-        tail = snake[2]
+        # la tête : une case au hasard
+        head_row = random.randint(0, size - 1)
+        head_column = random.randint(0, size - 1)
+        head = (head_row, head_column)
+        # le corps part de la tête dans une direction au hasard
+        direction = random.choice(["UP", "LEFT", "DOWN", "RIGHT"])
+        row_step, column_step = MOVES[direction]
+        body = (head_row + row_step, head_column + column_step)
+        tail = (head_row + 2 * row_step, head_column + 2 * column_step)
+        # si la queue est dans le plateau, le corps aussi : on garde
+        # sinon, on recommence avec une autre tête
         if is_inside(board, tail):
-            return snake
+            return [head, body, tail]
 
 
-def find_empty_cell(board):
-    taken = board["snake"] + board["green_apples"] + [board["red_apple"]]
-    empty_cells = []
-    for row in range(board["size"]):
-        for column in range(board["size"]):
-            if (row, column) not in taken:
-                empty_cells.append((row, column))
-    if not empty_cells:
-        return None
-    return random.choice(empty_cells)
-
-
-def move_snake(board, action):
-    snake = board["snake"]
-    row_change, column_change = MOVES[action]
-    row, column = snake[0]
-    new_head = (row + row_change, column + column_change)
-
-    if not is_inside(board, new_head):
-        board["game_over"] = True
-        return "wall"
-    if new_head in snake[:-1]:
-        board["game_over"] = True
-        return "body"
-
-    snake.insert(0, new_head)
-    if new_head in board["green_apples"]:
-        board["green_apples"].remove(new_head)
-        board["green_apples"].append(find_empty_cell(board))
-        return "green"
-
-    snake.pop()
-    if new_head == board["red_apple"]:
-        snake.pop()
-        if not snake:
-            board["game_over"] = True
-            return "empty"
-        board["red_apple"] = find_empty_cell(board)
-        return "red"
-    return "nothing"
-
-
+# Donne la lettre d'une case : W = mur, H = tête, S = corps, 0 = vide
 def letter_of(board, cell):
     if not is_inside(board, cell):
         return "W"
-    if board["snake"] and cell == board["snake"][0]:
+    if cell == board["snake"][0]:
         return "H"
     if cell in board["snake"]:
         return "S"
-    if cell in board["green_apples"]:
-        return "G"
-    if cell == board["red_apple"]:
-        return "R"
     return "0"
 
 
-COLORS = {
-    "W": "\033[90m",
-    "H": "\033[94m",
-    "S": "\033[34m",
-    "G": "\033[92m",
-    "R": "\033[91m",
-    "0": "\033[37m",
-}
-RESET_COLOR = "\033[0m"
-
-
+# Donne la lettre en couleur si elle en a une, sinon la lettre telle quelle
 def colored(letter):
-    return COLORS[letter] + letter + RESET_COLOR
+    if letter in COLORS:
+        return COLORS[letter] + letter + RESET_COLOR
+    return letter
 
 
+# Affiche le plateau : une ligne de W en haut et en bas, un W sur les côtés
 def print_board(board):
-    for row in range(-1, board["size"] + 1):
-        line = ""
-        for column in range(-1, board["size"] + 1):
-            line += colored(letter_of(board, (row, column)))
-        print(line)
+    # crée le mur du dessus
+    wall = "W" * (board["size"] + 2)
+    # affiche le mur du dessus
+    print(wall)
+    # pour chaque ligne du plateau
+    for row in range(board["size"]):
+        # commence la ligne par un W, le mur de gauche
+        line = "W"
+        # pour chaque colonne de la ligne
+        for column in range(board["size"]):
+            # demande à letter_of ce qu'il y a sur la case
+            # et ajoute la lettre en couleur à la ligne
+            letter = letter_of(board, (row, column))
+            line += colored(letter)
+        # affiche toute la ligne en ajoutant le mur de droite
+        print(line + "W")
+    # affiche le mur du dessous (le même que celui du dessus)
+    print(wall)
 
 
+# Lance le test : crée un plateau et l'affiche
 def main():
-    keys = {"z": "UP", "q": "LEFT", "s": "DOWN", "d": "RIGHT"}
+    # on crée un plateau avec le serpent
     board = new_board()
+    # on affiche le plateau
     print_board(board)
-    try:
-        while not board["game_over"]:
-            key = input("z q s d (x = stop) : ")
-            if key == "x":
-                break
-            if key not in keys:
-                continue
-            what_happened = move_snake(board, keys[key])
-            print_board(board)
-            print(what_happened, "| length :", len(board["snake"]))
-        print("Game over")
-    except (EOFError, KeyboardInterrupt):
-        print()
 
 
 if __name__ == "__main__":
