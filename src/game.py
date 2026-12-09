@@ -1,7 +1,11 @@
-from src.board import new_board
-from src.snake import place_snake, move_snake
-from src.apples import place_apples
-from src.print_game import print_board, print_help
+from src.config import BOARD_SIZE, MIN_BOARD_SIZE
+from src.environment.board import new_board
+from src.environment.snake import place_snake, move_snake
+from src.environment.apples import place_apples
+from src.display.print_game import print_board, print_help
+from src.display.screen import (
+    open_window, draw_board, wait_for_action, show_game_over, close_window
+)
 
 # Les touches du clavier et l'action qui va avec : w a s d (QWERTY)
 # et les flèches (le terminal envoie un code spécial pour chaque flèche)
@@ -18,7 +22,10 @@ KEYS = {
 
 
 # Prépare une partie : le plateau vide, puis le serpent, puis les pommes
-def start_game(size=10):
+def start_game(size=BOARD_SIZE):
+    # trop petit : le serpent ne rentre pas, on arrête avec un message clair
+    if size < MIN_BOARD_SIZE:
+        raise ValueError(f"board size must be at least {MIN_BOARD_SIZE}")
     board = new_board(size)
     board["snake"] = place_snake(board)
     place_apples(board)
@@ -45,3 +52,24 @@ def play_with_keyboard(board):
         if board["game_over"]:
             print("Game over")
             break
+
+
+# Joue dans la fenêtre : flèches ou w a s d pour bouger, Échap pour quitter
+# Le plateau s'affiche aussi dans le terminal à chaque coup
+def play_in_window(board):
+    window = open_window(board)
+    draw_board(window, board)
+    print_board(board)
+    while True:
+        action = wait_for_action()
+        if action == "QUIT":
+            break
+        what_happened = move_snake(board, action)
+        draw_board(window, board)
+        print_board(board)
+        print(what_happened, "| length:", len(board["snake"]))
+        if board["game_over"]:
+            print("Game over")
+            show_game_over(window)
+            break
+    close_window()

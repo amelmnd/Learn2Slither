@@ -1,8 +1,8 @@
 import random
 
 
-# Crée le plateau vide : taille 10 par défaut (EXIGÉ), réglable (bonus 3)
-def new_board(size=10):
+# Crée le plateau vide de la taille demandée
+def new_board(size):
     board = {
         "size": size,
         "snake": [],
@@ -27,6 +27,7 @@ def is_inside(board, cell):
 
 
 # Donne une case libre au hasard : ni serpent, ni pomme
+# Renvoie None si le plateau est plein (sinon random.choice plante)
 def find_empty_cell(board):
     taken = board["snake"] + board["green_apples"] + [board["red_apple"]]
     empty_cells = []
@@ -34,6 +35,8 @@ def find_empty_cell(board):
         for column in range(board["size"]):
             if (row, column) not in taken:
                 empty_cells.append((row, column))
+    if len(empty_cells) == 0:
+        return None
     return random.choice(empty_cells)
 
 

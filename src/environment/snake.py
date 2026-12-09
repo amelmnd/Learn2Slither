@@ -1,7 +1,7 @@
 import random
 
-from src.board import is_inside
-from src.apples import replace_green_apple, replace_red_apple
+from src.environment.board import is_inside
+from src.environment.apples import replace_green_apple, replace_red_apple
 
 # Les 4 actions et leur décalage (ligne, colonne)
 MOVES = {

@@ -1,4 +1,4 @@
-from src.board import letter_of
+from src.environment.board import letter_of
 
 # Couleurs du terminal pour chaque lettre (codes ANSI)
 COLORS = {

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-from src.game import start_game, play_with_keyboard
+from src.game import start_game, play_in_window
 
 
-# Lance le projet : prépare une partie, puis le test au clavier
+# Lance le projet : prépare une partie et la joue au clavier dans la fenêtre
 def main():
     try:
         board = start_game()
-        play_with_keyboard(board)
+        play_in_window(board)
+    except ValueError as error:
+        print("Error:", error)
     except (KeyboardInterrupt, EOFError):
         print()
 
