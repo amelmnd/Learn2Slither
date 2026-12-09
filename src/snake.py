@@ -28,3 +28,17 @@ def place_snake(board):
         # sinon, on recommence avec une autre tête
         if is_inside(board, tail):
             return [head, body, tail]
+
+
+# Fait avancer le serpent d'une case dans la direction choisie
+# (pour l'instant sans mur, sans corps, sans pomme)
+def move_snake(board, action):
+    snake = board["snake"]
+    # le décalage de l'action, par exemple (-1, 0) pour UP
+    row_step, column_step = MOVES[action]
+    head_row, head_column = snake[0]
+    new_head = (head_row + row_step, head_column + column_step)
+    # la nouvelle tête devant, le bout de la queue enlevé
+    snake.insert(0, new_head)
+    snake.pop()
+    return "nothing"

@@ -40,3 +40,11 @@ def print_board(board):
         print(line + colored("W"))
     # affiche le mur du dessous (le même que celui du dessus)
     print(wall)
+
+
+# Affiche l'aide : les touches et ce que veulent dire les lettres
+def print_help():
+    print("Keys: w = up, a = left, s = down, d = right (or arrows)")
+    print("      h = help, x = quit")
+    print("Board: W = wall, H = head, S = snake body,")
+    print("       G = green apple, R = red apple, 0 = empty")
