@@ -32,7 +32,7 @@ def place_snake(board):
 
 
 # Fait avancer le serpent d'une case dans la direction choisie,
-# mange les pommes (pas encore de mur ni de corps)
+# avec le mur, le corps et les pommes
 def move_snake(board, action):
     snake = board["snake"]
     # 1. on calcule la case où va la tête
@@ -40,13 +40,23 @@ def move_snake(board, action):
     head_row, head_column = snake[0]
     new_head = (head_row + row_step, head_column + column_step)
 
-    # 2. pomme verte : tête devant, on garde la queue (+1 case)
+    # 2. mur : la nouvelle tête sort du plateau, game over
+    if not is_inside(board, new_head):
+        board["game_over"] = True
+        return "wall"
+
+    # 3. corps : la nouvelle tête tombe sur le serpent, game over
+    if new_head in snake:
+        board["game_over"] = True
+        return "body"
+
+    # 4. pomme verte : tête devant, on garde la queue (+1 case)
     if new_head in board["green_apples"]:
         snake.insert(0, new_head)
         replace_green_apple(board, new_head)
         return "green"
 
-    # 3. pomme rouge : tête devant, on enlève 2 fois la queue (-1 case)
+    # 5. pomme rouge : tête devant, on enlève 2 fois la queue (-1 case)
     if new_head == board["red_apple"]:
         snake.insert(0, new_head)
         snake.pop()
@@ -58,7 +68,7 @@ def move_snake(board, action):
         replace_red_apple(board)
         return "red"
 
-    # 4. case vide : tête devant, on enlève 1 fois la queue (même longueur)
+    # 6. case vide : tête devant, on enlève 1 fois la queue (même longueur)
     snake.insert(0, new_head)
     snake.pop()
     return "nothing"
