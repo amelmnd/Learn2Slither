@@ -42,3 +42,6 @@ def play_with_keyboard(board):
         what_happened = move_snake(board, KEYS[key])
         print_board(board)
         print(what_happened, "| length:", len(board["snake"]))
+        if board["game_over"]:
+            print("Game over")
+            break

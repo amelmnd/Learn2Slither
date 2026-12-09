@@ -1,6 +1,7 @@
 import random
 
 from src.board import is_inside
+from src.apples import replace_green_apple, replace_red_apple
 
 # Les 4 actions et leur décalage (ligne, colonne)
 MOVES = {
@@ -30,15 +31,34 @@ def place_snake(board):
             return [head, body, tail]
 
 
-# Fait avancer le serpent d'une case dans la direction choisie
-# (pour l'instant sans mur, sans corps, sans pomme)
+# Fait avancer le serpent d'une case dans la direction choisie,
+# mange les pommes (pas encore de mur ni de corps)
 def move_snake(board, action):
     snake = board["snake"]
-    # le décalage de l'action, par exemple (-1, 0) pour UP
+    # 1. on calcule la case où va la tête
     row_step, column_step = MOVES[action]
     head_row, head_column = snake[0]
     new_head = (head_row + row_step, head_column + column_step)
-    # la nouvelle tête devant, le bout de la queue enlevé
+
+    # 2. pomme verte : tête devant, on garde la queue (+1 case)
+    if new_head in board["green_apples"]:
+        snake.insert(0, new_head)
+        replace_green_apple(board, new_head)
+        return "green"
+
+    # 3. pomme rouge : tête devant, on enlève 2 fois la queue (-1 case)
+    if new_head == board["red_apple"]:
+        snake.insert(0, new_head)
+        snake.pop()
+        snake.pop()
+        # plus aucune case : game over
+        if len(snake) == 0:
+            board["game_over"] = True
+            return "empty"
+        replace_red_apple(board)
+        return "red"
+
+    # 4. case vide : tête devant, on enlève 1 fois la queue (même longueur)
     snake.insert(0, new_head)
     snake.pop()
     return "nothing"
