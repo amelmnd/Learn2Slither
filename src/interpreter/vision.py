@@ -16,4 +16,13 @@ def look_in_direction(board, action):
         seen.append(letter)
         # le mur arrête la vue
         if letter == "W":
+            print(f"seen {action} : {seen}")
             return seen
+
+
+# La vision du serpent : ce qu'il voit dans les 4 directions (EXIGÉ)
+def get_vision(board):
+    vision = {}
+    for action in MOVES:
+        vision[action] = look_in_direction(board, action)
+    return vision

@@ -1,7 +1,7 @@
 # Réglages du jeu : on les change ici, pas dans le code
 
 # Taille du plateau, en cases (EXIGÉ : 10 ; autre taille = bonus 3)
-BOARD_SIZE = 10
+BOARD_SIZE = 25
 
 # Taille minimum : il faut de la place pour le serpent (3) et les pommes (3)
 MIN_BOARD_SIZE = 3

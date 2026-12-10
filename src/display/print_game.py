@@ -48,3 +48,23 @@ def print_help():
     print("      h = help, x = quit")
     print("Board: W = wall, H = head, S = snake body,")
     print("       G = green apple, R = red apple, 0 = empty")
+
+
+# Affiche la vision dans le terminal en croix, comme la figure du sujet
+def print_vision(vision):
+    # nombre de cases à gauche de la tête : ce sera le décalage
+    spaces = " " * len(vision["LEFT"])
+    # le haut : on l'affiche à l'envers (du mur vers la tête)
+    for letter in reversed(vision["UP"]):
+        print(spaces + colored(letter))
+    # la ligne de la tête : la gauche à l'envers, H, puis la droite
+    line = ""
+    for letter in reversed(vision["LEFT"]):
+        line = line + colored(letter)
+    line = line + colored("H")
+    for letter in vision["RIGHT"]:
+        line = line + colored(letter)
+    print(line)
+    # le bas : dans l'ordre (de la tête vers le mur)
+    for letter in vision["DOWN"]:
+        print(spaces + colored(letter))
