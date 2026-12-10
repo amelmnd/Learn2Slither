@@ -20,21 +20,35 @@ python3 -m flake8 --version
 
 ## Organisation du projet
 
-| Fichier | Rôle | État |
-| --- | --- | --- |
-| `board.py` | le plateau (environnement) : serpent, pommes, règles | à venir |
-| `interpreter.py` | la vision du serpent, l'état, les récompenses | à venir |
-| `agent.py` | le cerveau : la Q-table, le choix de l'action, l'apprentissage | à venir |
-| `display.py` | la fenêtre graphique | à venir |
-| `snake` | le lanceur, avec les options de la ligne de commande | à venir |
-| `models/` | les modèles entraînés | à venir |
+```
+Learn2Slither/
+├── snake                ← lance le projet : ./snake
+├── models/              ← les modèles entraînés
+└── src/
+    ├── config.py        ← les réglages : taille du plateau, taille d'une case
+    ├── game.py          ← la partie : relie toutes les parties
+    ├── environment/     ← partie 1 du sujet : le plateau et ses règles
+    │   ├── board.py     ← le plateau : taille, cases, murs
+    │   ├── snake.py     ← le serpent : ses 4 mouvements, sa place de départ
+    │   └── apples.py    ← les pommes : 2 vertes, 1 rouge, au hasard
+    ├── interpreter/     ← partie 2 : ce que voit le serpent
+    │   ├── vision.py    ← la vision dans les 4 directions
+    │   ├── state.py     ← l'état : la vision résumée en 12 chiffres
+    │   └── rewards.py   ← les récompenses
+    ├── agent/           ← partie 3 : le cerveau (à venir)
+    └── display/         ← l'affichage
+        ├── print_game.py ← le terminal, en couleurs
+        └── screen.py    ← l'écran (pygame)
+```
+
+Chaque dossier de `src/` correspond à une partie du schéma du sujet.
 
 ## Avancement
 
 - [x] Étape 1 : préparer le dossier
-- [ ] Étape 2 : le plateau
+- [x] Étape 2 : le plateau et le serpent
 - [ ] Étape 3 : la vision
-- [ ] Étape 4 : l'état et les récompenses
+- [x] Étape 4 : l'état et les récompenses
 - [ ] Étape 5 : la Q-table
 - [ ] Étape 6 : une session, puis plusieurs
 - [ ] Étape 7 : sauvegarder, charger, jouer sans apprendre
@@ -46,5 +60,5 @@ python3 -m flake8 --version
 ## Norme
 
 ```bash
-python3 -m flake8
+python3 -m flake8 snake src
 ```
